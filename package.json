@@ -1,0 +1,17 @@
+{
+  "name": "keyshop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Магазин цифровых товаров: витрина, оплата по вебхуку и однократная выдача ключей",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node scripts/start-all.js",
+    "start:app": "node src/cluster.js",
+    "start:supplier": "node supplier/server.js",
+    "seed": "node src/seed.js",
+    "reset": "node src/seed.js --reset"
+  }
+}
