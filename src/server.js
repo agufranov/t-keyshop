@@ -6,6 +6,7 @@ import { log } from './lib/logger.js';
 import { getDb } from './db.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
 import { registerOrderRoutes } from './routes/orders.js';
+import { startDeliveryWorker } from './worker/delivery-worker.js';
 
 const router = new Router();
 
@@ -53,12 +54,14 @@ export function createServer() {
 
 export function start() {
   getDb();
+  const stopWorker = startDeliveryWorker();
   const server = createServer();
   server.listen(config.port, config.host, () => {
     log.info('app listening', { url: `http://${config.host}:${config.port}` });
   });
 
   const shutdown = () => {
+    stopWorker();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 5000).unref();
   };
