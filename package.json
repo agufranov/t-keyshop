@@ -12,6 +12,7 @@
     "start:app": "node src/cluster.js",
     "start:supplier": "node supplier/server.js",
     "seed": "node src/seed.js && node supplier/seed.js",
-    "reset": "node src/seed.js --reset && node supplier/seed.js --reset"
+    "reset": "node src/seed.js --reset && node supplier/seed.js --reset",
+    "test:races": "node test/races.mjs"
   }
 }
