@@ -9,6 +9,87 @@
 </head>
 <body>
 
+<!-- Спрайт иконок сервисов. Держим инлайном: иконок немного, они нужны
+     сразу при первой отрисовке, а внешний <use> заметно капризнее.
+     Логотипы упрощённые, свои — настоящих брендовых ассетов у меня нет. -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g-steam" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a475e"/><stop offset="1" stop-color="#0f1923"/></linearGradient>
+    <linearGradient id="g-tg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#37bbfe"/><stop offset="1" stop-color="#007dbb"/></linearGradient>
+    <linearGradient id="g-brawl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7ad5"/><stop offset="1" stop-color="#7b2ff7"/></linearGradient>
+    <linearGradient id="g-appstore" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3fa9ff"/><stop offset="1" stop-color="#0a63f5"/></linearGradient>
+    <linearGradient id="g-pubg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a4f3c"/><stop offset="1" stop-color="#1c1e18"/></linearGradient>
+    <linearGradient id="g-ml" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2b6cff"/><stop offset="1" stop-color="#c026d3"/></linearGradient>
+  </defs>
+
+  <symbol id="svc-steam" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="url(#g-steam)"/>
+    <circle cx="28.5" cy="18.5" r="6.4" fill="none" stroke="#fff" stroke-width="2.3"/>
+    <circle cx="28.5" cy="18.5" r="2.5" fill="#fff"/>
+    <path d="M12.5 31.4 23 27.2" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
+    <circle cx="17" cy="32.5" r="4.4" fill="none" stroke="#fff" stroke-width="2.3"/>
+  </symbol>
+
+  <symbol id="svc-telegram" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="url(#g-tg)"/>
+    <path d="M11.6 23.6 35 14.6c1.3-.5 2.6.6 2.3 2l-3.8 17.5c-.3 1.2-1.7 1.6-2.6.8l-5.6-4.5-3 2.9c-.6.6-1.6.3-1.8-.5l-1.6-5.9-6.4-2c-1.1-.4-1.1-1.9.1-2.3Z" fill="#fff"/>
+    <path d="m19.5 26.8 12.8-8.2-9.9 10.1" fill="#cfe9fb"/>
+  </symbol>
+
+  <symbol id="svc-roblox" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="#1f2430"/>
+    <path d="m18.4 10 20 5.4-5.4 20-20-5.4Z" fill="#fff"/>
+    <path d="m22.6 19.8 6.2 1.7-1.7 6.2-6.2-1.7Z" fill="#1f2430"/>
+  </symbol>
+
+  <symbol id="svc-brawl" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="url(#g-brawl)"/>
+    <path d="m24 11 3.9 8.3 9 1.2-6.6 6.3 1.7 9-8-4.4-8 4.4 1.7-9L11 20.5l9-1.2Z" fill="#fff"/>
+  </symbol>
+
+  <symbol id="svc-pubg" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="url(#g-pubg)"/>
+    <circle cx="21.5" cy="26.5" r="8.5" fill="none" stroke="#f2c14e" stroke-width="2.6"/>
+    <path d="m28.5 21.5 8-7" stroke="#f2c14e" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="21.5" cy="26.5" r="3" fill="#f2c14e"/>
+  </symbol>
+
+  <symbol id="svc-appstore" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="url(#g-appstore)"/>
+    <path d="M17 33 24 15l7 18" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19.4 27.6h9.2" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="svc-chatgpt" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="#0f0f10"/>
+    <path d="M24 12.5 33.5 18v11L24 34.5 14.5 29V18Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M24 12.5v11l9.5 5.5M24 23.5 14.5 29" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="svc-playstation" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="#0d6ce0"/>
+    <path d="M20.5 12.5v23l5-1.6V19.8l4.2 1.6c1.4.6 2 1.4 2 2.6 0 1.6-1 2.4-2.7 2.4v4.4c4.8 0 7.8-2.3 7.8-6.6 0-3.4-1.9-5.4-6-7Z" fill="#fff"/>
+    <path d="M11 31.7c-.2 1.4.9 2.5 3.5 3.1l4.2.9v-3.4l-3.1-.8c-.7-.2-.8-.6-.2-.8l3.3-1.1v-3.5l-5.4 1.9c-1.4.5-2.1 1.2-2.3 2.2Z" fill="#fff" opacity=".75"/>
+  </symbol>
+
+  <symbol id="svc-tiktok" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="#111"/>
+    <path d="M28.6 11.5c.5 3.5 2.6 5.6 6 5.9v4.2c-2.1.2-4-.4-6-1.6v7.4c0 6-5.3 9.9-11 8-3.5-1.2-5.6-4.7-5.2-8.4.4-3.6 3.2-6.3 6.9-6.6v4.4c-1.6.3-2.6 1.2-2.8 2.6-.2 1.6.9 3.1 2.6 3.4 1.9.3 3.6-1 3.6-3.1V11.5Z" fill="#fff"/>
+    <path d="M26.4 11.5c.4 3.4 2.5 5.5 5.8 5.9v3c-2 .1-3.8-.5-5.8-1.7v7.4c0 5.9-5.2 9.7-10.7 7.9" fill="none" stroke="#25f4ee" stroke-width="1.4" opacity=".85"/>
+  </symbol>
+
+  <symbol id="svc-mlegends" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="url(#g-ml)"/>
+    <text x="24" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#fff">5v5</text>
+  </symbol>
+
+  <symbol id="svc-more" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="#eef0f5"/>
+    <circle cx="24" cy="24" r="9" fill="none" stroke="#7b8095" stroke-width="2"/>
+    <path d="M15 24h18M24 15c2.6 2.6 2.6 15.4 0 18M24 15c-2.6 2.6-2.6 15.4 0 18" fill="none" stroke="#7b8095" stroke-width="2"/>
+  </symbol>
+</svg>
+
 <header class="topbar">
   <div class="topbar__inner">
     <button class="catalog-btn" id="catalogBtn" type="button" aria-expanded="false" aria-controls="catalogMenu">
@@ -60,6 +141,65 @@
       </button>
     </div>
     <div class="banner__dots" id="bannerDots" role="tablist" aria-label="Слайды"></div>
+  </section>
+
+  <nav class="services" aria-label="Популярные сервисы">
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-steam"/></svg></span><span class="service__name">Steam</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-telegram"/></svg></span><span class="service__name">Telegram</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-roblox"/></svg></span><span class="service__name">Roblox</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-brawl"/></svg></span><span class="service__name">Brawl Stars</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-pubg"/></svg></span><span class="service__name">PUBG Mob…</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-appstore"/></svg></span><span class="service__name">App Store</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-chatgpt"/></svg></span><span class="service__name">ChatGPT</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-playstation"/></svg></span><span class="service__name">PlaySt…</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-tiktok"/></svg></span><span class="service__name">TikTok</span></a>
+    <a class="service" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-mlegends"/></svg></span><span class="service__name">Mobile Leg…</span></a>
+    <a class="service service--more" href="#"><span class="service__icon"><svg viewBox="0 0 48 48"><use href="#svc-more"/></svg></span><span class="service__name">еще 841</span></a>
+  </nav>
+
+  <section class="topup" aria-label="Пополнение Steam">
+    <div class="topup__brand">
+      <span class="topup__logo"><svg viewBox="0 0 48 48"><use href="#svc-steam"/></svg></span>
+      <div class="topup__meta">
+        <p class="topup__title">Пополнение Steam <span class="badge badge--green">5%</span></p>
+        <button class="topup__promo" id="topupPromoToggle" type="button" aria-expanded="false" aria-controls="topupPromo">
+          Ввести промокод
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <label class="field">
+      <span class="field__icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M5.8 18.6a6.2 6.2 0 0 1 12.4 0"/></svg>
+      </span>
+      <input class="field__input" type="text" placeholder="Логин Steam" autocomplete="off">
+      <span class="field__hint" role="img" aria-label="Логин виден в настройках Steam">i</span>
+    </label>
+
+    <div class="field field--amount">
+      <span class="field__icon field__icon--round">₽</span>
+      <span class="field__stack">
+        <span class="field__label">Сумма</span>
+        <span class="field__value">500 ₽</span>
+      </span>
+      <div class="currency" id="currencySwitch" role="group" aria-label="Валюта отображения">
+        <button type="button" data-currency="USD" aria-pressed="true">$</button>
+        <button type="button" data-currency="KZT" aria-pressed="false">₸</button>
+        <button type="button" data-currency="RUB" aria-pressed="false">₽</button>
+      </div>
+    </div>
+
+    <button class="btn btn--primary topup__pay" type="button" data-sku="STEAM-TOPUP-500">Оплатить 500$</button>
+  </section>
+
+  <section class="section" aria-labelledby="popularTitle">
+    <div class="section__head">
+      <h2 class="section__title" id="popularTitle">Популярные товары</h2>
+      <div class="chips" id="typeChips" role="tablist" aria-label="Категории"></div>
+    </div>
+    <div class="cards" id="productGrid" aria-busy="true"></div>
+    <p class="empty" id="productEmpty" hidden>В этой категории пока пусто — загляните в соседнюю.</p>
   </section>
 
 </main>

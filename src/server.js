@@ -3,10 +3,13 @@ import { pathToFileURL } from 'node:url';
 import { config } from './config.js';
 import { Router, HttpError, sendJson, serveStatic, notFound } from './lib/http.js';
 import { log } from './lib/logger.js';
+import { getDb } from './db.js';
+import { registerCatalogRoutes } from './routes/catalog.js';
 
 const router = new Router();
 
 router.get('/api/health', async () => ({ ok: true, pid: process.pid }));
+registerCatalogRoutes(router);
 
 async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -47,6 +50,7 @@ export function createServer() {
 }
 
 export function start() {
+  getDb();
   const server = createServer();
   server.listen(config.port, config.host, () => {
     log.info('app listening', { url: `http://${config.host}:${config.port}` });

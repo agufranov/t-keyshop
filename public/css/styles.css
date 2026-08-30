@@ -296,6 +296,266 @@ svg { display: block; }
 }
 .banner__dot[aria-selected="true"] { background: #fff; width: 26px; }
 
+/* ---------- кнопки и мелочи ---------- */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .18s var(--ease), transform .12s var(--ease), opacity .18s var(--ease);
+}
+.btn--primary { background: var(--accent); color: #fff; }
+.btn--primary:hover { background: #292b34; }
+.btn--ghost { background: var(--surface-2); color: var(--ink); }
+.btn--ghost:hover { background: #eceef4; }
+.btn:active { transform: scale(.985); }
+.btn[disabled] { opacity: .55; pointer-events: none; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+.badge--green { background: #e4f6e8; color: var(--price); }
+
+.empty {
+  margin: 28px 0 8px;
+  padding: 34px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- иконки сервисов ---------- */
+.services {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 8px;
+  margin: 22px 0 0;
+}
+
+.service {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 4px 12px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--ink);
+  transition: background .2s var(--ease), transform .2s var(--ease);
+}
+.service:hover { background: var(--surface-2); transform: translateY(-3px); }
+
+.service__icon {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  transition: box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+.service:hover .service__icon { box-shadow: 0 8px 20px rgba(20, 21, 27, .18); transform: scale(1.04); }
+.service__icon svg { width: 100%; height: 100%; }
+
+.service__name {
+  font-size: 12.5px;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.service--more .service__name { color: var(--muted); }
+
+/* ---------- блок пополнения Steam ---------- */
+.topup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.topup__brand { display: flex; align-items: center; gap: 12px; flex: none; }
+.topup__logo { width: 46px; height: 46px; border-radius: 13px; overflow: hidden; }
+.topup__logo svg { width: 100%; height: 100%; }
+.topup__meta { display: grid; gap: 5px; }
+.topup__title { margin: 0; font-weight: 700; white-space: nowrap; }
+
+.topup__promo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: start;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #e7e8ee;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background .15s var(--ease);
+}
+.topup__promo:hover { background: #dcdee6; }
+.topup__promo svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .18s var(--ease); }
+.topup__promo[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.field--amount { flex: 0 1 320px; }
+
+.field__icon { display: grid; place-items: center; width: 22px; height: 22px; flex: none; color: var(--muted); }
+.field__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.field__icon--round {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.field__input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; }
+.field__input::placeholder { color: var(--muted); }
+
+.field__stack { display: grid; flex: 1; min-width: 0; }
+.field__label { font-size: 11.5px; color: var(--muted); }
+.field__value { font-weight: 700; }
+
+.field__hint {
+  display: grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-style: italic;
+  cursor: help;
+}
+
+.currency { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--surface-2); flex: none; }
+.currency button {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-2);
+  font-weight: 600;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.currency button:hover { background: #e7e8ee; }
+.currency button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+.topup__pay { flex: none; height: 56px; padding: 0 30px; border-radius: var(--radius); }
+
+/* ---------- секция товаров ---------- */
+.section { margin-top: 34px; }
+
+.section__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.section__title { margin: 0; font-size: 19px; font-weight: 700; }
+
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.chip:hover { background: #e7e8ee; }
+.chip[aria-selected="true"] { background: var(--accent); color: #fff; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  transition: transform .22s var(--ease), box-shadow .22s var(--ease);
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(20, 21, 27, .14);
+}
+
+.card__media {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.card__media img { width: 100%; height: 100%; object-fit: cover; }
+
+.card__title {
+  margin: 11px 2px 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  min-height: 2.7em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card__prices { display: flex; align-items: baseline; gap: 8px; margin: 8px 2px 12px; }
+.card__price { font-size: 16px; font-weight: 700; color: var(--price); }
+.card__old { color: var(--muted); font-size: 12.5px; }
+
+.card__buy { width: 100%; height: 38px; margin-top: auto; }
+
+@media (max-width: 1080px) {
+  .services { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .topup { flex-wrap: wrap; }
+  .topup__pay { width: 100%; }
+}
+
 @media (max-width: 720px) {
   .topbar__inner { flex-wrap: wrap; }
   .search { order: 3; flex-basis: 100%; max-width: none; }
@@ -303,6 +563,10 @@ svg { display: block; }
   .catalog-menu__columns { grid-template-columns: repeat(2, minmax(0, 1fr)); border-left: 0; padding-left: 0; }
   .banner__slide { padding: 28px 24px; min-height: 180px; }
   .banner__title { font-size: 22px; }
+  .page { padding: 0 14px 40px; }
+  .services { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field--amount { flex-basis: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
