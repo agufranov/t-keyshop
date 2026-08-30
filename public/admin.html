@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Админка — keyshop</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="admin-body">
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="catalog-btn" href="index.html">На витрину</a>
+    <h1 class="admin__heading">Админка</h1>
+    <form class="admin__auth" id="tokenForm">
+      <input class="admin__token" id="tokenInput" type="password" placeholder="X-Admin-Token" autocomplete="off">
+      <button class="btn btn--ghost" type="submit">Войти</button>
+    </form>
+  </div>
+</header>
+
+<main class="page page--admin">
+  <p class="admin__error" id="adminError" hidden></p>
+
+  <section class="admin__section">
+    <h2 class="section__title">Сводка</h2>
+    <div class="admin__stats" id="stats">—</div>
+  </section>
+
+  <section class="admin__section">
+    <div class="section__head">
+      <h2 class="section__title">Склады поставщиков</h2>
+      <button class="btn btn--ghost" type="button" id="refresh">Обновить</button>
+    </div>
+    <div class="admin__suppliers" id="suppliers">—</div>
+  </section>
+
+  <section class="admin__section">
+    <div class="section__head">
+      <h2 class="section__title">Оплачены, но не выданы</h2>
+      <div class="chips">
+        <button class="chip" type="button" id="viewStuck" aria-selected="true">Проблемные</button>
+        <button class="chip" type="button" id="viewAll" aria-selected="false">Все заказы</button>
+        <button class="btn btn--ghost" type="button" id="retryAll">Повторить все</button>
+      </div>
+    </div>
+    <div class="admin__orders" id="orders">—</div>
+  </section>
+</main>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

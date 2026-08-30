@@ -7,6 +7,7 @@ import { getDb } from './db.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
 import { registerOrderRoutes } from './routes/orders.js';
 import { registerWebhookRoutes } from './routes/webhooks.js';
+import { registerAdminRoutes } from './routes/admin.js';
 import { startDeliveryWorker, startEventSweeper } from './worker/delivery-worker.js';
 
 const router = new Router();
@@ -15,6 +16,7 @@ router.get('/api/health', async () => ({ ok: true, pid: process.pid }));
 registerCatalogRoutes(router);
 registerOrderRoutes(router);
 registerWebhookRoutes(router);
+registerAdminRoutes(router);
 
 async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);

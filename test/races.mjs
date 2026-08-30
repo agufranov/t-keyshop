@@ -7,7 +7,7 @@
  * Стенд поднимается сам: свои порты, свои временные базы, свои процессы.
  * Ничего локально запущенного не требуется и ничего локального не портится.
  */
-import { boot, waitForStatus, sleep } from './harness.mjs';
+import { boot, waitForStatus, sleep, ADMIN_TOKEN } from './harness.mjs';
 import { runScenarios } from './runner.mjs';
 
 const oid = (tag) => `ord_${tag}${Math.random().toString(36).slice(2, 8)}`;
@@ -27,9 +27,18 @@ const webhook = (env, payload) =>
 const createOrder = (env, orderId, sku) =>
   env.json(`${env.app}/api/orders`, { method: 'POST', body: { order_id: orderId, sku } });
 
-/** Сколько кодов ушло со складов обоих поставщиков между двумя замерами. */
+/**
+ * Сколько кодов списано со складов между двумя замерами.
+ * Считаем по used, а не по free: пополнение склада не должно смазывать метрику.
+ */
 const spent = (before, after) =>
-  (before.A.free - after.A.free) + (before.B.free - after.B.free);
+  (after.A.used - before.A.used) + (after.B.used - before.B.used);
+
+const retry = (env, orderId) =>
+  env.json(`${env.app}/api/admin/orders/${orderId}/retry`, {
+    method: 'POST',
+    headers: { 'x-admin-token': ADMIN_TOKEN },
+  });
 
 const SCENARIOS = [
   {
@@ -180,6 +189,62 @@ const SCENARIOS = [
       c.ok(Boolean(order.code), 'код в итоге выдан', order.code);
       c.equal(spent(before, await env.stock()), 1, 'всего израсходовано кодов');
       c.equal(order.supplier, 'A', 'код пришёл от того же поставщика');
+    },
+  },
+
+  {
+    name: 'У основного поставщика пусто — подхватывает резервный',
+    why: 'out_of_stock это определённый отказ, ничего не списано, переключение безопасно',
+    async run(env, c) {
+      const id = oid('fallbk');
+      await env.control('A', { force_mode: 'out_of_stock' });
+      const before = await env.stock();
+
+      await createOrder(env, id, 'GIFT-PSN-1000');
+      await webhook(env, paidEvent(id, 'pay', 1000));
+
+      const order = await waitForStatus(env, id, ['delivered']);
+      const after = await env.stock();
+
+      c.equal(order.supplier, 'B', 'выдал резервный поставщик');
+      c.equal(after.A.used - before.A.used, 0, 'у основного ничего не списано');
+      c.equal(spent(before, after), 1, 'всего израсходовано кодов');
+
+      await env.control('A', { force_mode: null });
+    },
+  },
+
+  {
+    name: 'Склад пуст: заказ восстановим, повторная выдача идемпотентна',
+    why: 'оплата прошла, кода нет — падать нельзя, а после пополнения выдать нужно ровно один',
+    async run(env, c) {
+      const id = oid('empty');
+      await env.drain('A');
+      await env.drain('B');
+
+      await createOrder(env, id, 'KEY-CS2-PRIME');
+      await webhook(env, paidEvent(id, 'pay', 1290));
+
+      const stalled = await waitForStatus(env, id, ['out_of_stock'], 20000);
+      c.equal(stalled.status, 'out_of_stock', 'статус заказа');
+      c.equal(stalled.code, null, 'кода нет');
+      c.equal(env.count('SELECT count(*) c FROM payments WHERE order_id = ?', id), 1, 'оплата зафиксирована');
+      c.equal((await env.json(`${env.app}/api/health`)).status, 200, 'приложение живо, а не упало');
+
+      // Пополняем склад и жмём «выдать повторно» двадцать раз подряд.
+      await env.restock('A', { count: 1 });
+      const before = await env.stock();
+
+      const retries = await Promise.all(Array.from({ length: 20 }, () => retry(env, id)));
+      c.equal(retries.filter((r) => r.status === 200).length, 20, 'повторов принято');
+
+      const order = await waitForStatus(env, id, ['delivered'], 20000);
+      c.ok(Boolean(order.code), 'код выдан после пополнения', order.code);
+      c.equal(env.count('SELECT count(*) c FROM order_delivery WHERE order_id = ?', id), 1, 'фактов выдачи');
+      c.equal(spent(before, await env.stock()), 1, 'израсходовано кодов на двадцать нажатий');
+
+      // Возвращаем стенд в рабочее состояние для последующих сценариев.
+      await env.restock('A', { count: 20 });
     },
   },
 ];

@@ -658,6 +658,60 @@ svg { display: block; }
 }
 .code__meta { color: var(--muted); font-size: 12px; }
 
+/* ---------- админка (дизайн по заданию не нужен, нужен рабочий вид) ---------- */
+.admin-body .topbar__inner { gap: 14px; }
+.admin__heading { margin: 0; font-size: 16px; font-weight: 700; margin-right: auto; }
+.admin__auth { display: flex; gap: 8px; }
+.admin__token {
+  width: 200px; height: 38px; padding: 0 12px;
+  border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+  background: var(--surface); outline: none;
+}
+.admin__token:focus { border-color: var(--ink-2); }
+
+.page--admin { padding-top: 22px; display: grid; gap: 30px; }
+.admin__section { display: grid; gap: 12px; }
+.admin__note { margin: 0; color: var(--muted); font-size: 12.5px; }
+
+.admin__error {
+  margin: 0; padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: #fdeceb; color: #a32b24;
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 7px;
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: 12.5px;
+}
+.tag--warn { background: #fdf1dc; color: #8a5900; }
+
+.supplier {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.supplier > div { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.admin__suppliers { display: grid; gap: 8px; }
+
+.admin__orders { display: grid; gap: 8px; }
+.admin-order {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.admin-order__main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.admin-order__id { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; color: var(--ink); }
+.admin-order__name { color: var(--ink-2); }
+.admin-order__sum { font-weight: 700; }
+.admin-order__meta { flex-basis: 100%; color: var(--muted); font-size: 12.5px; }
+.admin-order__meta code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+.admin-order .btn { height: 34px; }
+
 @media (max-width: 1080px) {
   .services { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
