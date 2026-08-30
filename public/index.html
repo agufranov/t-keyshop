@@ -204,6 +204,40 @@
 
 </main>
 
+<dialog class="modal" id="checkout" aria-labelledby="checkoutTitle">
+  <form class="modal__body" method="dialog" id="checkoutForm">
+    <div class="modal__head">
+      <h2 class="modal__title" id="checkoutTitle">Оформление заказа</h2>
+      <button class="modal__close" type="button" id="checkoutClose" aria-label="Закрыть">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+      </button>
+    </div>
+
+    <div class="summary">
+      <span class="summary__media"><img id="checkoutImage" src="" alt="" width="320" height="240"></span>
+      <div class="summary__meta">
+        <p class="summary__name" id="checkoutName"></p>
+        <p class="summary__sku" id="checkoutSku"></p>
+      </div>
+    </div>
+
+    <dl class="totals" id="checkoutTotals"></dl>
+
+    <p class="modal__error" id="checkoutError" hidden></p>
+
+    <div class="modal__actions">
+      <button class="btn btn--primary" type="button" id="checkoutPay">Оплатить</button>
+      <button class="btn btn--ghost" type="button" id="checkoutFail" title="Платёжка ответит отказом">
+        Оплата не прошла
+      </button>
+    </div>
+    <p class="modal__note">
+      Реальной оплаты нет: кнопки просят фиктивную платёжку прислать вебхук
+      со статусом <code>paid</code> или <code>failed</code>.
+    </p>
+  </form>
+</dialog>
+
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

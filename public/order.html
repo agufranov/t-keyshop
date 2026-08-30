@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказ — keyshop</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="catalog-btn" href="index.html">
+      <svg class="catalog-btn__grid" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="0" y="0" width="7" height="7" rx="2"/><rect x="9" y="0" width="7" height="7" rx="2"/>
+        <rect x="0" y="9" width="7" height="7" rx="2"/><rect x="9" y="9" width="7" height="7" rx="2"/>
+      </svg>
+      На витрину
+    </a>
+  </div>
+</header>
+
+<main class="page page--narrow">
+  <section class="order" id="order" aria-live="polite" aria-busy="true">
+    <p class="order__loading">Загружаем заказ…</p>
+  </section>
+</main>
+
+<script type="module" src="js/order.js"></script>
+</body>
+</html>
