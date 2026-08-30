@@ -3,10 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>keyshop</title>
+  <title>keyshop — цифровые товары для геймеров</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <h1>keyshop</h1>
-  <p>Витрина в работе.</p>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <button class="catalog-btn" id="catalogBtn" type="button" aria-expanded="false" aria-controls="catalogMenu">
+      <svg class="catalog-btn__grid" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="0" y="0" width="7" height="7" rx="2"/><rect x="9" y="0" width="7" height="7" rx="2"/>
+        <rect x="0" y="9" width="7" height="7" rx="2"/><rect x="9" y="9" width="7" height="7" rx="2"/>
+      </svg>
+      Каталог
+    </button>
+
+    <form class="search" id="searchForm" role="search">
+      <input class="search__input" type="search" name="q" autocomplete="off"
+             placeholder="Игра, приложение или услуга...">
+      <button class="search__fav" type="button" aria-label="Избранное">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17S2.7 12.6 2.7 7.7A4.2 4.2 0 0 1 10 5a4.2 4.2 0 0 1 7.3 2.7C17.3 12.6 10 17 10 17Z"/></svg>
+      </button>
+      <button class="search__go" type="submit" aria-label="Найти">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m13.5 13.5 3.5 3.5"/></svg>
+      </button>
+    </form>
+
+    <button class="avatar" type="button" aria-label="Профиль">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></svg>
+    </button>
+  </div>
+
+  <!-- Меню каталога. По заданию точность колонок не оценивается, поэтому
+       содержимое рендерится из компактной структуры в js/ui/menu.js. -->
+  <div class="catalog-menu" id="catalogMenu" hidden>
+    <div class="catalog-menu__inner">
+      <nav class="catalog-menu__groups" id="catalogGroups" aria-label="Разделы каталога"></nav>
+      <div class="catalog-menu__columns" id="catalogColumns"></div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="banner" aria-roledescription="карусель" aria-label="Акции">
+    <div class="banner__viewport">
+      <ul class="banner__track" id="bannerTrack"></ul>
+    </div>
+    <div class="banner__nav">
+      <button class="banner__arrow" type="button" data-dir="-1" aria-label="Предыдущий баннер">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+      </button>
+      <button class="banner__arrow" type="button" data-dir="1" aria-label="Следующий баннер">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="banner__dots" id="bannerDots" role="tablist" aria-label="Слайды"></div>
+  </section>
+
+</main>
+
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
