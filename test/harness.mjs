@@ -47,7 +47,7 @@ async function waitFor(url, timeoutMs = 15000) {
  * процессы. Тест не должен зависеть от того, что у разработчика запущено
  * локально, и не должен портить его данные.
  */
-export async function boot({ workers = Number(process.env.WORKERS) || 1, entry = 'src/server.js' } = {}) {
+export async function boot({ workers = Number(process.env.WORKERS) || 1, entry = 'src/cluster.js' } = {}) {
   const [appPort, supplierPort] = [await freePort(), await freePort()];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'keyshop-test-'));
 
