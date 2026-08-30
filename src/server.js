@@ -5,11 +5,13 @@ import { Router, HttpError, sendJson, serveStatic, notFound } from './lib/http.j
 import { log } from './lib/logger.js';
 import { getDb } from './db.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
+import { registerOrderRoutes } from './routes/orders.js';
 
 const router = new Router();
 
 router.get('/api/health', async () => ({ ok: true, pid: process.pid }));
 registerCatalogRoutes(router);
+registerOrderRoutes(router);
 
 async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
