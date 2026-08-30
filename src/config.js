@@ -9,6 +9,9 @@ const bool = (v, fallback) => (v === undefined || v === '' ? fallback : v !== '0
 export const config = {
   port: num(process.env.PORT, 3000),
   host: process.env.HOST || '127.0.0.1',
+  // Куда заглушка платёжки шлёт вебхук. Именно по сети, а не внутренним
+  // вызовом: контур должен быть таким же, как с настоящим эквайрингом.
+  selfUrl: process.env.SELF_URL || `http://${process.env.HOST || '127.0.0.1'}:${num(process.env.PORT, 3000)}`,
 
   // Сколько процессов поднимать. >1 нужен, чтобы показать, что однократность
   // держится на БД, а не на однопоточности node.

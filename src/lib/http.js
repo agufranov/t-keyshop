@@ -42,6 +42,18 @@ export class Router {
   }
 }
 
+/**
+ * Явный конверт для ответа с нестандартным кодом.
+ *
+ * Раньше обработчик мог вернуть просто { status, body }, и это ломалось на
+ * первом же домене, у которого в payload есть своё поле status: сервер
+ * принимал 'paid' за HTTP-код. Символ снимает эту неоднозначность.
+ */
+const RESPONSE = Symbol('http.response');
+
+export const respond = (status, body) => ({ [RESPONSE]: true, status, body });
+export const isResponse = (value) => Boolean(value && value[RESPONSE]);
+
 export class HttpError extends Error {
   constructor(status, code, message, details) {
     super(message || code);

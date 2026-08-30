@@ -1,18 +1,20 @@
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { config } from './config.js';
-import { Router, HttpError, sendJson, serveStatic, notFound } from './lib/http.js';
+import { Router, HttpError, sendJson, serveStatic, notFound, isResponse } from './lib/http.js';
 import { log } from './lib/logger.js';
 import { getDb } from './db.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
 import { registerOrderRoutes } from './routes/orders.js';
-import { startDeliveryWorker } from './worker/delivery-worker.js';
+import { registerWebhookRoutes } from './routes/webhooks.js';
+import { startDeliveryWorker, startEventSweeper } from './worker/delivery-worker.js';
 
 const router = new Router();
 
 router.get('/api/health', async () => ({ ok: true, pid: process.pid }));
 registerCatalogRoutes(router);
 registerOrderRoutes(router);
+registerWebhookRoutes(router);
 
 async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -23,7 +25,8 @@ async function handle(req, res) {
   if (match) {
     const result = await match.handler({ req, res, params: match.params, url });
     if (res.writableEnded) return;
-    sendJson(res, result?.status ?? 200, result?.body ?? result ?? { ok: true });
+    if (isResponse(result)) sendJson(res, result.status, result.body);
+    else sendJson(res, 200, result ?? { ok: true });
     return;
   }
 
@@ -55,6 +58,7 @@ export function createServer() {
 export function start() {
   getDb();
   const stopWorker = startDeliveryWorker();
+  const stopSweeper = startEventSweeper();
   const server = createServer();
   server.listen(config.port, config.host, () => {
     log.info('app listening', { url: `http://${config.host}:${config.port}` });
@@ -62,6 +66,7 @@ export function start() {
 
   const shutdown = () => {
     stopWorker();
+    stopSweeper();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 5000).unref();
   };

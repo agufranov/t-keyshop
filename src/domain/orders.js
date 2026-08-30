@@ -1,3 +1,4 @@
+import { config } from '../config.js';
 import { tx, one, run } from '../db.js';
 import { HttpError, badRequest, notFound } from '../lib/http.js';
 import { newId, ORDER_ID_RE } from '../lib/ids.js';
@@ -48,6 +49,24 @@ export function createOrder({ orderId, sku }) {
 
     return { order: getOrder(id), created: true };
   });
+}
+
+/**
+ * Брошенные заказы. Неоплаченный заказ не должен висеть в created вечно:
+ * он занимает место в списках, а с этапа 4 ещё и держит бронь промокода.
+ *
+ * Забираем только те, по которым нет ни одной подтверждённой оплаты, —
+ * запоздавший вебхук поднимет заказ обратно из expired.
+ */
+export function expireStaleOrders(now = Date.now()) {
+  return run(
+    `UPDATE orders
+        SET status = 'expired', updated_at = ?
+      WHERE status = 'created'
+        AND created_at < ?
+        AND id NOT IN (SELECT order_id FROM payments)`,
+    now, now - config.orderTtlMs,
+  );
 }
 
 export function addFlag(orderId, flag) {
