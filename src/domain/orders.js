@@ -4,9 +4,6 @@ import { HttpError, badRequest, notFound } from '../lib/http.js';
 import { newId, ORDER_ID_RE } from '../lib/ids.js';
 import { releasePromo, reservePromo } from './promo.js';
 
-export const RECOVERABLE = ['out_of_stock', 'delivery_failed'];
-export const FINAL = ['delivered', 'payment_failed', 'expired'];
-
 export const getOrder = (id) => one('SELECT * FROM orders WHERE id = ?', id);
 export const getProduct = (sku) => one('SELECT * FROM products WHERE sku = ?', sku);
 

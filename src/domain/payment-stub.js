@@ -13,7 +13,7 @@ import { log } from '../lib/logger.js';
  * с попаданием в другой процесс, а не в тот, что создал заказ.
  */
 
-export function buildPaymentEvent(order, { outcome = 'success', eventId } = {}) {
+function buildPaymentEvent(order, { outcome = 'success', eventId } = {}) {
   return {
     event_id: eventId ?? newId('evt'),
     order_id: order.id,

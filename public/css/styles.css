@@ -750,7 +750,14 @@ svg { display: block; }
   .page { padding: 0 14px 40px; }
   .services { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .field--amount { flex-basis: 100%; }
+
+  /* Поля пополнения в узкой колонке не делятся: «Логин Steam» схлопывался
+     до иконки и подсказки. Ставим их в столбик. */
+  .topup { flex-direction: column; align-items: stretch; }
+  .topup__brand { align-self: flex-start; }
+  .field, .field--amount { flex: none; width: 100%; }
+  .promo { flex-wrap: wrap; }
+  .modal__actions { flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {
