@@ -166,6 +166,8 @@
           Ввести промокод
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
         </button>
+        <input class="topup__promo-input" id="topupPromoInput" type="text" placeholder="Промокод"
+               autocomplete="off" aria-label="Промокод" hidden>
       </div>
     </div>
 
@@ -220,6 +222,13 @@
         <p class="summary__sku" id="checkoutSku"></p>
       </div>
     </div>
+
+    <div class="promo">
+      <input class="promo__input" id="checkoutPromo" type="text" placeholder="Промокод" autocomplete="off"
+             aria-label="Промокод">
+      <button class="btn btn--ghost" type="button" id="checkoutPromoApply">Применить</button>
+    </div>
+    <p class="promo__msg" id="checkoutPromoMsg" hidden></p>
 
     <dl class="totals" id="checkoutTotals"></dl>
 

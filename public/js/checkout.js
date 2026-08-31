@@ -14,14 +14,21 @@ const randomId = () => {
   return 'ord_' + btoa(String.fromCharCode(...bytes)).replace(/[+/]/g, '').replace(/=+$/, '');
 };
 
-export function initCheckout({ dialog, form, image, name, sku, totals, error, payButton, failButton, closeButton }) {
+export function initCheckout({
+  dialog, form, image, name, sku, totals, error,
+  payButton, failButton, closeButton,
+  promoInput, promoApply, promoMessage,
+}) {
   let product = null;
   let orderId = null;
   let busy = false;
+  // Что реально применил СЕРВЕР. Локально мы ничего не считаем.
+  let applied = null;
 
-  function open(nextProduct) {
+  function open(nextProduct, prefillPromo = '') {
     product = nextProduct;
     orderId = randomId();
+    applied = null;
     busy = false;
 
     image.src = product.image;
@@ -29,19 +36,58 @@ export function initCheckout({ dialog, form, image, name, sku, totals, error, pa
     name.textContent = product.name;
     sku.textContent = product.sku;
     error.hidden = true;
+    promoMessage.hidden = true;
+    promoInput.value = prefillPromo;
     setBusy(false);
+    renderTotals();
 
+    dialog.showModal();
+    if (prefillPromo) applyPromo();
+  }
+
+  function renderTotals() {
+    const total = applied ? applied.amount_total : product.price;
     totals.innerHTML = `
       <div class="totals__row">
         <dt>Товар</dt>
         <dd>${formatMinor(product.price, product.currency)}</dd>
       </div>
+      ${applied ? `
+      <div class="totals__row">
+        <dt>Скидка (${applied.code})</dt>
+        <dd>−${formatMinor(applied.discount, product.currency)}</dd>
+      </div>` : ''}
       <div class="totals__row totals__row--sum">
         <dt>К оплате</dt>
-        <dd>${formatMinor(product.price, product.currency)}</dd>
+        <dd>${formatMinor(total, product.currency)}</dd>
       </div>`;
+  }
 
-    dialog.showModal();
+  /**
+   * Превью скидки. Считает сервер — мы только показываем, что он ответил,
+   * и всё равно перепроверим при создании заказа.
+   */
+  async function applyPromo() {
+    const code = promoInput.value.trim();
+    promoMessage.hidden = false;
+    promoMessage.className = 'promo__msg';
+
+    if (!code) {
+      applied = null;
+      promoMessage.hidden = true;
+      renderTotals();
+      return;
+    }
+
+    try {
+      applied = await api('/api/promocodes/preview', { method: 'POST', body: { code, sku: product.sku } });
+      promoMessage.textContent = `Промокод ${applied.code} применён, осталось использований: ${applied.remaining}.`;
+    } catch (err) {
+      applied = null;
+      promoMessage.className = 'promo__msg promo__msg--bad';
+      promoMessage.textContent = err.message;
+    }
+    renderTotals();
   }
 
   function setBusy(value) {
@@ -59,7 +105,10 @@ export function initCheckout({ dialog, form, image, name, sku, totals, error, pa
     try {
       // Один и тот же order_id на все попытки — повтор просто вернёт
       // уже созданный заказ.
-      await api('/api/orders', { method: 'POST', body: { sku: product.sku, order_id: orderId } });
+      await api('/api/orders', {
+        method: 'POST',
+        body: { sku: product.sku, order_id: orderId, promo_code: applied?.code ?? null },
+      });
       await api(`/api/orders/${orderId}/pay`, { method: 'POST', body: { outcome } });
       location.href = `order.html?id=${encodeURIComponent(orderId)}`;
     } catch (err) {
@@ -72,6 +121,10 @@ export function initCheckout({ dialog, form, image, name, sku, totals, error, pa
   payButton.addEventListener('click', () => submit('success'));
   failButton.addEventListener('click', () => submit('fail'));
   closeButton.addEventListener('click', () => dialog.close());
+  promoApply.addEventListener('click', applyPromo);
+  promoInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); applyPromo(); }
+  });
   form.addEventListener('submit', (e) => e.preventDefault());
 
   // Клик по подложке закрывает модалку.
@@ -79,7 +132,7 @@ export function initCheckout({ dialog, form, image, name, sku, totals, error, pa
     if (e.target === dialog) dialog.close();
   });
 
-  document.addEventListener('product:buy', (e) => open(e.detail.product));
+  document.addEventListener('product:buy', (e) => open(e.detail.product, e.detail.promo ?? ''));
 
   return { open };
 }

@@ -247,6 +247,74 @@ const SCENARIOS = [
       await env.restock('A', { count: 20 });
     },
   },
+
+  {
+    name: 'Промокод с лимитом 3 под сорока параллельными запросами',
+    why: 'слот берётся условным UPDATE, поэтому лишних применений быть не может',
+    async run(env, c) {
+      const responses = await Promise.all(
+        Array.from({ length: 40 }, () => env.json(`${env.app}/api/orders`, {
+          method: 'POST',
+          body: { order_id: oid('promo3'), sku: 'SUB-SPOTIFY-1M', promo_code: 'LIMIT3' },
+        })),
+      );
+
+      c.equal(responses.filter((r) => r.status === 201).length, 3, 'заказов со скидкой создано');
+      c.equal(responses.filter((r) => r.status === 409).length, 37, 'отказов «лимит исчерпан»');
+      c.equal(env.count("SELECT used_count AS c FROM promocodes WHERE code = 'LIMIT3'"), 3,
+        'счётчик использований промокода');
+      c.equal(env.count("SELECT count(*) AS c FROM promo_uses WHERE code = 'LIMIT3'"), 3, 'броней в promo_uses');
+
+      // Скидка 25% от 299 ₽ = 74,75 ₽. Считаем в копейках.
+      const ok = responses.find((r) => r.status === 201).body;
+      c.equal(ok.discount, 7475, 'скидка, копеек');
+      c.equal(ok.amount_total, 22425, 'к оплате, копеек');
+    },
+  },
+
+  {
+    name: 'Промокод на одно применение: двадцать одновременных попыток',
+    why: 'max_uses = 1 — самый жёсткий случай гонки',
+    async run(env, c) {
+      const responses = await Promise.all(
+        Array.from({ length: 20 }, () => env.json(`${env.app}/api/orders`, {
+          method: 'POST',
+          body: { order_id: oid('once'), sku: 'SUB-DISCORD-1M', promo_code: 'ONCEONLY' },
+        })),
+      );
+
+      c.equal(responses.filter((r) => r.status === 201).length, 1, 'заказов со скидкой создано');
+      c.equal(env.count("SELECT used_count AS c FROM promocodes WHERE code = 'ONCEONLY'"), 1, 'использований');
+      c.equal(env.count("SELECT count(*) AS c FROM orders WHERE promo_code = 'ONCEONLY'"), 1, 'заказов с этим кодом');
+    },
+  },
+
+  {
+    name: 'Сумму считает сервер, данным клиента не верим',
+    why: 'подделанные price/discount/amount_total в теле запроса не должны ни на что влиять',
+    async run(env, c) {
+      const id = oid('spoof');
+      const { body } = await env.json(`${env.app}/api/orders`, {
+        method: 'POST',
+        body: {
+          order_id: id,
+          sku: 'SUB-SPOTIFY-1M',
+          price: 1,
+          discount: 29899,
+          amount_total: 1,
+          promo_code: 'WELCOME10',
+        },
+      });
+
+      // 299 ₽ минус 10% = 269,10 ₽.
+      c.equal(body.amount_base, 29900, 'база из каталога, копеек');
+      c.equal(body.discount, 2990, 'скидка посчитана сервером, копеек');
+      c.equal(body.amount_total, 26910, 'итог посчитан сервером, копеек');
+
+      const stored = env.row('SELECT amount_total, discount FROM orders WHERE id = ?', id);
+      c.equal(stored.amount_total, 26910, 'в базе тоже серверная сумма');
+    },
+  },
 ];
 
 const env = await boot();

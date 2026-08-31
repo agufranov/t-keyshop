@@ -33,6 +33,9 @@ initCheckout({
   payButton: $('#checkoutPay'),
   failButton: $('#checkoutFail'),
   closeButton: $('#checkoutClose'),
+  promoInput: $('#checkoutPromo'),
+  promoApply: $('#checkoutPromoApply'),
+  promoMessage: $('#checkoutPromoMsg'),
 });
 
 initProducts({
@@ -41,12 +44,26 @@ initProducts({
   empty: $('#productEmpty'),
 });
 
+// «Ввести промокод» из макета просто раскрывает поле; код уезжает в чекаут.
+const promoToggle = $('#topupPromoToggle');
+const promoField = $('#topupPromoInput');
+promoToggle.addEventListener('click', () => {
+  const open = promoToggle.getAttribute('aria-expanded') !== 'true';
+  promoToggle.setAttribute('aria-expanded', String(open));
+  promoField.hidden = !open;
+  if (open) promoField.focus();
+});
+
 // Кнопка в блоке пополнения ведёт в тот же чекаут, что и карточки.
 $('.topup__pay').addEventListener('click', async (e) => {
   const { sku } = e.currentTarget.dataset;
   const { products } = await api('/api/catalog');
   const product = products.find((p) => p.sku === sku);
-  if (product) document.dispatchEvent(new CustomEvent('product:buy', { detail: { product } }));
+  if (product) {
+    document.dispatchEvent(new CustomEvent('product:buy', {
+      detail: { product, promo: promoField.value.trim() },
+    }));
+  }
 });
 
 $('#searchForm').addEventListener('submit', (e) => e.preventDefault());

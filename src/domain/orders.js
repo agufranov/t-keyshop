@@ -1,7 +1,8 @@
 import { config } from '../config.js';
-import { tx, one, run } from '../db.js';
+import { tx, one, all, run } from '../db.js';
 import { HttpError, badRequest, notFound } from '../lib/http.js';
 import { newId, ORDER_ID_RE } from '../lib/ids.js';
+import { releasePromo, reservePromo } from './promo.js';
 
 export const RECOVERABLE = ['out_of_stock', 'delivery_failed'];
 export const FINAL = ['delivered', 'payment_failed', 'expired'];
@@ -20,7 +21,7 @@ export const getProduct = (sku) => one('SELECT * FROM products WHERE sku = ?', s
  * Побочная польза: id заказа известен до его создания, поэтому сценарий
  * «вебхук пришёл раньше заказа» становится воспроизводимым.
  */
-export function createOrder({ orderId, sku }) {
+export function createOrder({ orderId, sku, promoCode }) {
   const product = getProduct(sku);
   if (!product) throw badRequest('unknown_sku', `Товар ${sku} не найден`);
 
@@ -47,6 +48,17 @@ export function createOrder({ orderId, sku }) {
       id, sku, product.price, product.price, product.currency, now, now,
     );
 
+    // Бронь промокода — только после вставки заказа: promo_uses ссылается
+    // на orders по внешнему ключу. Если лимит исчерпан, reservePromo кинет
+    // 409 и вся транзакция откатится вместе с заказом.
+    if (promoCode) {
+      const { code, discount } = reservePromo(id, promoCode, product.price);
+      run(
+        'UPDATE orders SET promo_code = ?, discount = ?, amount_total = ? WHERE id = ?',
+        code, discount, product.price - discount, id,
+      );
+    }
+
     return { order: getOrder(id), created: true };
   });
 }
@@ -59,14 +71,27 @@ export function createOrder({ orderId, sku }) {
  * запоздавший вебхук поднимет заказ обратно из expired.
  */
 export function expireStaleOrders(now = Date.now()) {
-  return run(
-    `UPDATE orders
-        SET status = 'expired', updated_at = ?
+  const stale = all(
+    `SELECT id FROM orders
       WHERE status = 'created'
         AND created_at < ?
-        AND id NOT IN (SELECT order_id FROM payments)`,
-    now, now - config.orderTtlMs,
+        AND id NOT IN (SELECT order_id FROM payments)
+      LIMIT 200`,
+    now - config.orderTtlMs,
   );
+  if (!stale.length) return 0;
+
+  return tx(() => {
+    let expired = 0;
+    for (const { id } of stale) {
+      // Условие по статусу оставляем: между выборкой и апдейтом заказ мог
+      // успеть оплатиться.
+      if (!run("UPDATE orders SET status = 'expired', updated_at = ? WHERE id = ? AND status = 'created'", now, id)) continue;
+      releasePromo(id);
+      expired += 1;
+    }
+    return expired;
+  });
 }
 
 export function addFlag(orderId, flag) {

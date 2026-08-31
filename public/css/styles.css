@@ -583,6 +583,27 @@ svg { display: block; }
 .summary__name { margin: 0 0 4px; font-weight: 600; }
 .summary__sku { margin: 0; color: var(--muted); font-size: 12px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
+.promo { display: flex; gap: 8px; }
+.promo__input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 14px;
+  border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+  background: var(--surface); outline: none;
+  text-transform: uppercase;
+}
+.promo__input::placeholder { text-transform: none; color: var(--muted); }
+.promo__input:focus { border-color: var(--ink-2); }
+.promo__msg { margin: -8px 0 0; font-size: 12.5px; color: var(--price); }
+.promo__msg--bad { color: var(--danger); }
+
+.topup__promo-input {
+  width: 150px; height: 30px; padding: 0 10px;
+  border: 1px solid var(--line-2); border-radius: 7px;
+  background: var(--surface); outline: none;
+  font-size: 12.5px; text-transform: uppercase;
+}
+.topup__promo-input::placeholder { text-transform: none; color: var(--muted); }
+.topup__promo-input:focus { border-color: var(--ink-2); }
+
 .totals { margin: 0; display: grid; gap: 8px; }
 .totals__row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .totals__row dt { color: var(--muted); }
