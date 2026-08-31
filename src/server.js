@@ -19,8 +19,34 @@ registerOrderRoutes(router);
 registerWebhookRoutes(router);
 registerAdminRoutes(router);
 
+/**
+ * CORS нужен ровно для одного сценария: статическая витрина на GitHub Pages
+ * ходит в бэкенд, поднятый локально по README. По умолчанию выключен —
+ * запускать безымянный API, открытый всему интернету, ни к чему.
+ */
+function applyCors(req, res) {
+  const origin = req.headers.origin;
+  if (!origin || !config.corsOrigins.length) return;
+
+  const allowed = config.corsOrigins.includes('*') || config.corsOrigins.includes(origin);
+  if (!allowed) return;
+
+  res.setHeader('access-control-allow-origin', origin);
+  res.setHeader('vary', 'Origin');
+  res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
+  res.setHeader('access-control-allow-headers', 'content-type, x-admin-token');
+  res.setHeader('access-control-max-age', '600');
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+
+  applyCors(req, res);
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
 
   const match = router.match(req.method, url.pathname);
   if (match?.methodNotAllowed) throw new HttpError(405, 'method_not_allowed', 'Метод не поддерживается');

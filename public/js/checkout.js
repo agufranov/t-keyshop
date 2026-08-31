@@ -18,12 +18,29 @@ export function initCheckout({
   dialog, form, image, name, sku, totals, error,
   payButton, failButton, closeButton,
   promoInput, promoApply, promoMessage,
+  offline = false,
 }) {
   let product = null;
   let orderId = null;
   let busy = false;
   // Что реально применил СЕРВЕР. Локально мы ничего не считаем.
   let applied = null;
+
+  const promoRow = dialog.querySelector('.promo');
+  const actions = dialog.querySelector('.modal__actions');
+  const note = dialog.querySelector('.modal__note');
+
+  if (offline) {
+    // Показать модалку всё равно стоит — это часть вёрстки. Но делать вид,
+    // что покупка проходит, нельзя: считать деньги и выдавать ключи имеет
+    // право только сервер.
+    promoRow.hidden = true;
+    actions.hidden = true;
+    note.innerHTML =
+      'Оформление заказа работает только с бэкендом: заказ, промокод и выдача ключа ' +
+      'считаются на сервере. Подключите локальный бэкенд в плашке наверху — ' +
+      'и эта же модалка доведёт покупку до конца.';
+  }
 
   function open(nextProduct, prefillPromo = '') {
     product = nextProduct;
@@ -42,7 +59,7 @@ export function initCheckout({
     renderTotals();
 
     dialog.showModal();
-    if (prefillPromo) applyPromo();
+    if (prefillPromo && !offline) applyPromo();
   }
 
   function renderTotals() {

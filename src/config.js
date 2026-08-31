@@ -23,6 +23,15 @@ export const config = {
 
   adminToken: process.env.ADMIN_TOKEN || 'dev-admin-token',
 
+  // Кому разрешено ходить в API с другого origin. По умолчанию — никому:
+  // нужно это только чтобы статическая витрина с GitHub Pages могла
+  // заговорить с локально поднятым бэкендом. Список точных origin через
+  // запятую; '*' пускает любой — удобно, но только для локальной демки.
+  corsOrigins: (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+
   supplier: {
     baseUrl: process.env.SUPPLIER_URL || 'http://127.0.0.1:3010',
     // Клиентский таймаут. Специально небольшой: заглушка умеет "зависать",

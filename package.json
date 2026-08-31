@@ -13,6 +13,7 @@
     "start:supplier": "node supplier/server.js",
     "seed": "node src/seed.js && node supplier/seed.js",
     "reset": "node src/seed.js --reset && node supplier/seed.js --reset",
-    "test:races": "node test/races.mjs"
+    "test:races": "node test/races.mjs",
+    "build:static": "node scripts/gen-static-catalog.mjs && node scripts/gen-covers.mjs"
   }
 }

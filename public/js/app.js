@@ -3,10 +3,11 @@ import { initCarousel } from './ui/carousel.js';
 import { initProducts } from './ui/products.js';
 import { initCurrencySwitch } from './ui/currency.js';
 import { initCheckout } from './checkout.js';
-import { api } from './api.js';
+import { probeBackend, mountOfflineBanner } from './backend.js';
 
 const $ = (sel) => document.querySelector(sel);
 
+// Вёрстка и интерактив не зависят от бэкенда — поднимаем их сразу.
 initCatalogMenu({
   button: $('#catalogBtn'),
   menu: $('#catalogMenu'),
@@ -22,6 +23,13 @@ initCarousel({
 
 initCurrencySwitch($('#currencySwitch'));
 
+$('#searchForm').addEventListener('submit', (e) => e.preventDefault());
+
+// А вот всё, что про заказы, требует сервера. Если его нет — витрина
+// работает от статического снимка каталога и честно об этом говорит.
+const { online, base } = await probeBackend();
+if (!online) mountOfflineBanner({ base });
+
 initCheckout({
   dialog: $('#checkout'),
   form: $('#checkoutForm'),
@@ -36,12 +44,14 @@ initCheckout({
   promoInput: $('#checkoutPromo'),
   promoApply: $('#checkoutPromoApply'),
   promoMessage: $('#checkoutPromoMsg'),
+  offline: !online,
 });
 
-initProducts({
+const catalog = await initProducts({
   grid: $('#productGrid'),
   chipsHost: $('#typeChips'),
   empty: $('#productEmpty'),
+  offline: !online,
 });
 
 // «Ввести промокод» из макета просто раскрывает поле; код уезжает в чекаут.
@@ -55,15 +65,11 @@ promoToggle.addEventListener('click', () => {
 });
 
 // Кнопка в блоке пополнения ведёт в тот же чекаут, что и карточки.
-$('.topup__pay').addEventListener('click', async (e) => {
-  const { sku } = e.currentTarget.dataset;
-  const { products } = await api('/api/catalog');
-  const product = products.find((p) => p.sku === sku);
+$('.topup__pay').addEventListener('click', (e) => {
+  const product = catalog.findBySku(e.currentTarget.dataset.sku);
   if (product) {
     document.dispatchEvent(new CustomEvent('product:buy', {
       detail: { product, promo: promoField.value.trim() },
     }));
   }
 });
-
-$('#searchForm').addEventListener('submit', (e) => e.preventDefault());

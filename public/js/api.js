@@ -1,3 +1,5 @@
+import { getApiBase } from './config.js';
+
 export class ApiError extends Error {
   constructor(status, payload) {
     super(payload?.message || payload?.error || `HTTP ${status}`);
@@ -8,7 +10,9 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = 'GET', body, headers } = {}) {
-  const res = await fetch(path, {
+  // Пути в вызовах всегда абсолютные от корня API; база подставляется тут,
+  // чтобы страница на Pages могла смотреть на локально поднятый бэкенд.
+  const res = await fetch(getApiBase() + path, {
     method,
     headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...headers },
     body: body ? JSON.stringify(body) : undefined,

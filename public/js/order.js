@@ -1,4 +1,5 @@
 import { api, formatMinor } from './api.js';
+import { probeBackend, mountOfflineBanner } from './backend.js';
 
 // Страница статуса заказа. Дизайн по заданию не нужен — достаточно рабочего
 // вида, но состояние должно быть понятным, особенно восстановимое.
@@ -93,7 +94,18 @@ async function poll() {
   }
 }
 
-if (!orderId) {
+const { online, base } = await probeBackend();
+
+if (!online) {
+  mountOfflineBanner({
+    base,
+    text: 'Статус заказа и выданный код хранятся на сервере, поэтому эта страница без бэкенда пустая.',
+  });
+  host.innerHTML = `
+    <p class="order__error">Заказы живут на бэкенде — без него показывать нечего.</p>
+    <a class="btn btn--ghost order__back" href="index.html">Вернуться на витрину</a>`;
+  host.setAttribute('aria-busy', 'false');
+} else if (!orderId) {
   host.innerHTML = '<p class="order__error">В ссылке нет номера заказа.</p>';
   host.setAttribute('aria-busy', 'false');
 } else {

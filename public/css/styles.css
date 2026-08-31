@@ -43,6 +43,52 @@ svg { display: block; }
   outline-offset: 2px;
 }
 
+/* ---------- плашка статического режима (только на Pages) ---------- */
+.demo-banner {
+  background: #fff8e8;
+  border-bottom: 1px solid #f1e2c2;
+  color: #6b4f10;
+}
+
+.demo-banner__inner {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 15px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.demo-banner__text { flex: 1 1 320px; line-height: 1.55; }
+.demo-banner__form { flex: 0 1 400px; display: grid; gap: 6px; }
+.demo-banner__label { font-size: 12px; opacity: .8; }
+.demo-banner__row { display: flex; gap: 8px; }
+
+.demo-banner__input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #e4d1a3;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  outline: none;
+}
+.demo-banner__input:focus { border-color: #bb9130; }
+
+.demo-banner__hint { margin: 2px 0 0; font-size: 12px; line-height: 1.65; opacity: .85; }
+.demo-banner__error { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--danger); }
+.demo-banner .btn { height: 38px; flex: none; }
+
+.demo-banner code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #fceecd;
+  font-size: 12px;
+  word-break: break-all;
+}
+
 /* ---------- шапка ---------- */
 .topbar {
   position: sticky;

@@ -1,4 +1,5 @@
 import { api, formatMinor } from './api.js';
+import { probeBackend, mountOfflineBanner } from './backend.js';
 
 // Админка. По заданию дизайн тут не нужен — важно, чтобы список проблемных
 // заказов был честным и чтобы повторную выдачу можно было жать без страха.
@@ -137,5 +138,18 @@ document.addEventListener('click', async (e) => {
 });
 
 $('#tokenInput').value = token;
-if (token) refresh();
-else showError('Введите админский токен (по умолчанию dev-admin-token).');
+
+const { online, base } = await probeBackend();
+
+if (!online) {
+  mountOfflineBanner({
+    base,
+    text: 'Админка целиком про серверные данные: заказы, задачи выдачи и склады поставщиков.',
+  });
+  $('#tokenForm').hidden = true;
+  showError('Бэкенд не подключён — показывать нечего. Поднимите его по README.');
+} else if (token) {
+  refresh();
+} else {
+  showError('Введите админский токен (по умолчанию dev-admin-token).');
+}

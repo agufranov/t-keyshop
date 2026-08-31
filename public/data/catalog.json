@@ -1,0 +1,113 @@
+{
+  "_note": "Сгенерировано scripts/gen-static-catalog.mjs. Форма совпадает с ответом GET /api/catalog.",
+  "products": [
+    {
+      "sku": "STEAM-TOPUP-500",
+      "name": "Пополнение Steam 500 ₽",
+      "type": "topup",
+      "price": 50000,
+      "old_price": 59000,
+      "currency": "RUB",
+      "image": "assets/steam.svg"
+    },
+    {
+      "sku": "STEAM-TOPUP-1000",
+      "name": "Пополнение Steam 1000 ₽",
+      "type": "topup",
+      "price": 100000,
+      "old_price": 119000,
+      "currency": "RUB",
+      "image": "assets/steam.svg"
+    },
+    {
+      "sku": "STEAM-TOPUP-2500",
+      "name": "Пополнение Steam 2500 ₽",
+      "type": "topup",
+      "price": 250000,
+      "old_price": 279000,
+      "currency": "RUB",
+      "image": "assets/steam.svg"
+    },
+    {
+      "sku": "KEY-CS2-PRIME",
+      "name": "CS2 Prime Status ключ",
+      "type": "key",
+      "price": 129000,
+      "old_price": 199000,
+      "currency": "RUB",
+      "image": "assets/cs2.svg"
+    },
+    {
+      "sku": "KEY-GTA5",
+      "name": "GTA V ключ активации",
+      "type": "key",
+      "price": 199000,
+      "old_price": 279000,
+      "currency": "RUB",
+      "image": "assets/gta5.svg"
+    },
+    {
+      "sku": "KEY-EFT",
+      "name": "Escape from Tarkov ключ",
+      "type": "key",
+      "price": 349000,
+      "old_price": 449000,
+      "currency": "RUB",
+      "image": "assets/eft.svg"
+    },
+    {
+      "sku": "SUB-DISCORD-1M",
+      "name": "Discord Nitro 1 месяц",
+      "type": "subscription",
+      "price": 39900,
+      "old_price": 59900,
+      "currency": "RUB",
+      "image": "assets/discord.svg"
+    },
+    {
+      "sku": "SUB-YT-3M",
+      "name": "YouTube Premium 3 месяца",
+      "type": "subscription",
+      "price": 149000,
+      "old_price": 199000,
+      "currency": "RUB",
+      "image": "assets/youtube.svg"
+    },
+    {
+      "sku": "SUB-SPOTIFY-1M",
+      "name": "Spotify Premium 1 месяц",
+      "type": "subscription",
+      "price": 29900,
+      "old_price": 44900,
+      "currency": "RUB",
+      "image": "assets/spotify.svg"
+    },
+    {
+      "sku": "GIFT-PSN-1000",
+      "name": "PlayStation Store карта 1000 ₽",
+      "type": "giftcard",
+      "price": 100000,
+      "old_price": 119000,
+      "currency": "RUB",
+      "image": "assets/psn.svg"
+    },
+    {
+      "sku": "GIFT-XBOX-1500",
+      "name": "Xbox Gift Card 1500 ₽",
+      "type": "giftcard",
+      "price": 150000,
+      "old_price": 179000,
+      "currency": "RUB",
+      "image": "assets/xbox.svg"
+    },
+    {
+      "sku": "GIFT-ROBLOX-800",
+      "name": "Roblox 800 Robux",
+      "type": "giftcard",
+      "price": 89000,
+      "old_price": 119000,
+      "currency": "RUB",
+      "image": "assets/roblox.svg"
+    }
+  ]
+}

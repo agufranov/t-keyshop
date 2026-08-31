@@ -15,7 +15,7 @@ const CHIPS = [
 
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export async function initProducts({ grid, chipsHost, empty }) {
+export async function initProducts({ grid, chipsHost, empty, offline = false }) {
   chipsHost.innerHTML = CHIPS
     .map((c, i) => `<button class="chip" type="button" role="tab" data-type="${c.id}"
                       aria-selected="${i === 0}">${c.label}</button>`)
@@ -59,7 +59,11 @@ export async function initProducts({ grid, chipsHost, empty }) {
   });
 
   try {
-    ({ products } = await api('/api/catalog'));
+    // Без бэкенда берём снимок каталога, лежащий рядом со статикой.
+    // Путь относительный: на Pages сайт живёт в подпапке репозитория.
+    ({ products } = offline
+      ? await fetch('data/catalog.json').then((r) => r.json())
+      : await api('/api/catalog'));
     render();
   } catch (err) {
     grid.innerHTML = '';
@@ -68,4 +72,6 @@ export async function initProducts({ grid, chipsHost, empty }) {
   } finally {
     grid.removeAttribute('aria-busy');
   }
+
+  return { findBySku: (needle) => products.find((p) => p.sku === needle) ?? null };
 }
