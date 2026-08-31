@@ -1,3 +1,4 @@
+import './preflight.js';
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { config } from './config.js';
